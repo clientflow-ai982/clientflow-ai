@@ -199,6 +199,17 @@
   </div>
 
 </div>
+  <div id="overdueAlertCard" style="
+  background:#FEE2E2;
+  color:#991B1B;
+  padding:15px;
+  border-radius:12px;
+  margin:20px 0;
+  font-weight:bold;
+">
+  🔔 Relances en retard : 
+  <span id="overdueAlertCount">0</span>
+</div>
   <div id="prospectChart" style="
   background: white;
   padding: 20px;
@@ -863,8 +874,6 @@ const interestedList = smartAlertResults.filter(item =>
   )
 );
 
-
-
 function displaySmartAlerts(containerId, title, prospects, emptyMessage) {
   const container = document.getElementById(containerId);
   container.textContent = "";
@@ -1227,6 +1236,18 @@ if (dateParts[0].length === 4) {
     upcoming.push(prospect);
   }
 });
+    // Mise à jour de l'alerte des relances en retard
+document.getElementById("overdueAlertCount").textContent =
+  overdue.length;
+
+const overdueAlertCard =
+  document.getElementById("overdueAlertCard");
+
+if (overdue.length > 0) {
+  overdueAlertCard.style.display = "block";
+} else {
+  overdueAlertCard.style.display = "none";
+}
     function displayFollowUps(elementId, title, prospects) {
   const container = document.getElementById(elementId);
   container.textContent = "";
