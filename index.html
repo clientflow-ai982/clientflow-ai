@@ -1242,7 +1242,21 @@ document.getElementById("overdueAlertCount").textContent =
 
 const overdueAlertCard =
   document.getElementById("overdueAlertCard");
+overdueAlertCard.style.cursor = "pointer";
 
+overdueAlertCard.onclick = async () => {
+  const searchInput = document.getElementById("searchProspects");
+  const statusFilter = document.getElementById("filterProspectStatus");
+
+  searchInput.value = "";
+  statusFilter.value = "all";
+
+  await loadProspects();
+
+  document.getElementById("prospectsList").scrollIntoView({
+    behavior: "smooth"
+  });
+};
 if (overdue.length > 0) {
   overdueAlertCard.style.display = "block";
 } else {
