@@ -273,10 +273,11 @@
   placeholder="Rechercher une entreprise ou un contact..."
   style="width:90%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc;"
 >
-  <select id="filterProspectStatus"
+ <select id="filterProspectStatus"
   style="width:90%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc;">
 
   <option value="all">Tous les prospects</option>
+  <option value="overdue">🔴 Relances en retard</option>
   <option value="new">Nouveau</option>
   <option value="contacted">Contacté</option>
   <option value="interested">Intéressé</option>
@@ -1487,9 +1488,35 @@ const searchableText = (
   (prospect.email || "")
 ).toLowerCase();
 
+const todayDate = new Date();
+todayDate.setHours(0, 0, 0, 0);
+
+let isOverdue = false;
+
+if (prospect.followUp && !["customer", "lost"].includes(prospect.status)) {
+  const parts = prospect.followUp.split("-");
+
+  let followUpDate;
+
+  if (parts[0].length === 4) {
+    followUpDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  } else {
+    followUpDate = new Date(parts[2], parts[1] - 1, parts[0]);
+  }
+
+  isOverdue =
+    !isNaN(followUpDate.getTime()) &&
+    followUpDate < todayDate;
+}
+
 if (
   !searchableText.includes(searchTerm) ||
-  (selectedStatus !== "all" && prospect.status !== selectedStatus)
+  (
+    selectedStatus !== "all" &&
+    selectedStatus !== "overdue" &&
+    prospect.status !== selectedStatus
+  ) ||
+  (selectedStatus === "overdue" && !isOverdue)
 ) {
   return;
 }
