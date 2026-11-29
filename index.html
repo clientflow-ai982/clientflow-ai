@@ -895,32 +895,59 @@ for (let i = 5; i >= 0; i--) {
     customers: monthCustomers
   });
 }
-    // Affichage du graphique des performances mensuelles
+    // Graphique visuel des performances mensuelles
 const monthlyPerformanceBars =
   document.getElementById("monthlyPerformanceBars");
 
 monthlyPerformanceBars.textContent = "";
 
+const maxMonthlyValue = Math.max(
+  1,
+  ...monthlyPerformanceData.map(item =>
+    Math.max(item.prospects, item.customers)
+  )
+);
+
 monthlyPerformanceData.forEach(item => {
   const row = document.createElement("div");
-  row.style.margin = "15px 0";
-  row.style.padding = "12px";
+  row.style.margin = "18px 0";
+  row.style.padding = "15px";
   row.style.background = "#F4F7FA";
-  row.style.borderRadius = "8px";
+  row.style.borderRadius = "10px";
 
   const title = document.createElement("strong");
   title.textContent = item.month;
   row.appendChild(title);
 
-  const prospectsText = document.createElement("p");
-  prospectsText.textContent =
-    "Nouveaux prospects : " + item.prospects;
-  row.appendChild(prospectsText);
+  function createPerformanceBar(label, value, color) {
+    const container = document.createElement("div");
+    container.style.marginTop = "12px";
 
-  const customersText = document.createElement("p");
-  customersText.textContent =
-    "Nouveaux clients : " + item.customers;
-  row.appendChild(customersText);
+    const text = document.createElement("p");
+    text.textContent = label + " : " + value;
+    text.style.margin = "5px 0";
+    container.appendChild(text);
+
+    const background = document.createElement("div");
+    background.style.width = "100%";
+    background.style.height = "14px";
+    background.style.background = "#E5E7EB";
+    background.style.borderRadius = "10px";
+    background.style.overflow = "hidden";
+
+    const bar = document.createElement("div");
+    bar.style.width = (value / maxMonthlyValue * 100) + "%";
+    bar.style.height = "100%";
+    bar.style.background = color;
+    bar.style.borderRadius = "10px";
+
+    background.appendChild(bar);
+    container.appendChild(background);
+    row.appendChild(container);
+  }
+
+  createPerformanceBar("Nouveaux prospects", item.prospects, "#2563EB");
+  createPerformanceBar("Nouveaux clients", item.customers, "#16A34A");
 
   monthlyPerformanceBars.appendChild(row);
 });
