@@ -247,6 +247,50 @@
   border-radius:12px;
 ">
   <h3>Prévisions commerciales</h3>
+    <div style="margin:20px 0;">
+  <h4>Objectifs commerciaux mensuels</h4>
+
+  <label>Objectif de nouveaux prospects :</label>
+  <input
+    id="prospectMonthlyGoal"
+    type="number"
+    min="1"
+    value="10"
+  >
+
+  <label>Objectif de nouveaux clients :</label>
+  <input
+    id="customerMonthlyGoal"
+    type="number"
+    min="1"
+    value="3"
+  >
+</div>
+    <div style="margin:20px 0;">
+  <h4>Progression des objectifs</h4>
+
+  <p>Objectif nouveaux prospects :</p>
+  <strong id="prospectGoalProgressText">0 %</strong>
+  <div style="background:#E5E7EB;height:14px;border-radius:10px;">
+    <div id="prospectGoalProgressBar" style="
+      width:0%;
+      height:14px;
+      background:#2563EB;
+      border-radius:10px;
+    "></div>
+  </div>
+
+  <p>Objectif nouveaux clients :</p>
+  <strong id="customerGoalProgressText">0 %</strong>
+  <div style="background:#E5E7EB;height:14px;border-radius:10px;">
+    <div id="customerGoalProgressBar" style="
+      width:0%;
+      height:14px;
+      background:#16A34A;
+      border-radius:10px;
+    "></div>
+  </div>
+</div>
 
   <p>Moyenne mensuelle de nouveaux prospects :</p>
   <strong id="averageMonthlyProspects">0</strong>
@@ -873,6 +917,38 @@ document.getElementById("monthlyNewProspects").textContent =
 
 document.getElementById("monthlyNewCustomers").textContent =
   monthlyNewCustomersCount;
+    // Calcul de progression des objectifs mensuels
+const prospectGoal = Math.max(
+  1,
+  Number(document.getElementById("prospectMonthlyGoal").value) || 10
+);
+
+const customerGoal = Math.max(
+  1,
+  Number(document.getElementById("customerMonthlyGoal").value) || 3
+);
+
+const prospectGoalProgress = Math.min(
+  100,
+  (monthlyProspectsCount / prospectGoal) * 100
+);
+
+const customerGoalProgress = Math.min(
+  100,
+  (monthlyNewCustomersCount / customerGoal) * 100
+);
+
+document.getElementById("prospectGoalProgressText").textContent =
+  Math.round(prospectGoalProgress) + " %";
+
+document.getElementById("prospectGoalProgressBar").style.width =
+  prospectGoalProgress + "%";
+
+document.getElementById("customerGoalProgressText").textContent =
+  Math.round(customerGoalProgress) + " %";
+
+document.getElementById("customerGoalProgressBar").style.width =
+  customerGoalProgress + "%";
     // Performance commerciale des 6 derniers mois
 const monthlyPerformanceData = [];
 
