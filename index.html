@@ -259,6 +259,8 @@
 
   <p>Prévision de nouveaux clients le mois prochain :</p>
   <strong id="forecastCustomers">0</strong>
+    <p>Taux de conversion moyen sur 6 mois :</p>
+<strong id="monthlyConversionRate">0 %</strong>
 </div>
   <section id="kanbanSection" style="margin:30px 0;">
   <h3>Tableau Kanban — Pipeline commercial</h3>
@@ -993,6 +995,24 @@ document.getElementById("forecastProspects").textContent =
 
 document.getElementById("forecastCustomers").textContent =
   Math.round(averageMonthlyCustomers);
+    // Taux de conversion moyen sur les 6 derniers mois
+const totalProspectsForConversion =
+  monthlyPerformanceData.reduce(
+    (total, item) => total + item.prospects, 0
+  );
+
+const totalCustomersForConversion =
+  monthlyPerformanceData.reduce(
+    (total, item) => total + item.customers, 0
+  );
+
+const monthlyConversionRate =
+  totalProspectsForConversion > 0
+    ? (totalCustomersForConversion /
+       totalProspectsForConversion) * 100
+    : 0;
+    document.getElementById("monthlyConversionRate").textContent =
+  monthlyConversionRate.toFixed(1) + " %";
 // Alertes commerciales intelligentes — basées sur l'historique Firestore
 
 const smartAlertResults = await Promise.all(
