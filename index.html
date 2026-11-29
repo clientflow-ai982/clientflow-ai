@@ -1250,7 +1250,7 @@ overdueAlertCard.onclick = async () => {
   const statusFilter = document.getElementById("filterProspectStatus");
 
   searchInput.value = "";
-  statusFilter.value = "all";
+  statusFilter.value = "overdue";
 
   await loadProspects();
 
