@@ -169,6 +169,10 @@
     <h3>Total prospects</h3>
     <p id="totalProspects">0</p>
   </div>
+    <div class="stat-card">
+  <h3>Nouveaux prospects ce mois-ci</h3>
+  <p id="monthlyNewProspects">0</p>
+</div>
 
   <div class="stat-card">
     <h3>Nouveaux</h3>
@@ -794,6 +798,30 @@ const allProspects = snapshot.docs.map(doc => ({
   id: doc.id,
   ...doc.data()
 }));
+    const monthlyStatsDate = new Date();
+
+const monthlyProspectsCount = allProspects.filter(prospect => {
+  let monthlyCreatedDate = null;
+
+  if (prospect.createdAt?.toDate) {
+    monthlyCreatedDate = prospect.createdAt.toDate();
+  } else if (prospect.createdAt instanceof Date) {
+    monthlyCreatedDate = prospect.createdAt;
+  } else if (prospect.createdAt) {
+    const parsedDate = new Date(prospect.createdAt);
+
+    if (!isNaN(parsedDate.getTime())) {
+      monthlyCreatedDate = parsedDate;
+    }
+  }
+
+  return monthlyCreatedDate &&
+    monthlyCreatedDate.getMonth() === monthlyStatsDate.getMonth() &&
+    monthlyCreatedDate.getFullYear() === monthlyStatsDate.getFullYear();
+}).length;
+
+document.getElementById("monthlyNewProspects").textContent =
+  monthlyProspectsCount;
     
 // Alertes commerciales intelligentes — basées sur l'historique Firestore
 
