@@ -231,6 +231,15 @@
   <h3>Répartition des prospects</h3>
   <div id="prospectChartBars"></div>
 </div>
+  <div id="monthlyPerformanceChart" style="
+  background:white;
+  padding:20px;
+  margin:20px 0;
+  border-radius:12px;
+">
+  <h3>Performance commerciale — 6 derniers mois</h3>
+  <div id="monthlyPerformanceBars"></div>
+</div>
   <section id="kanbanSection" style="margin:30px 0;">
   <h3>Tableau Kanban — Pipeline commercial</h3>
 
@@ -841,7 +850,80 @@ document.getElementById("monthlyNewProspects").textContent =
 }).length;
 
 document.getElementById("monthlyNewCustomers").textContent =
-  monthlyNewCustomersCount;   
+  monthlyNewCustomersCount;
+    // Performance commerciale des 6 derniers mois
+const monthlyPerformanceData = [];
+
+for (let i = 5; i >= 0; i--) {
+  const monthDate = new Date(
+    monthlyStatsDate.getFullYear(),
+    monthlyStatsDate.getMonth() - i,
+    1
+  );
+
+  const monthProspects = allProspects.filter(prospect => {
+    if (!prospect.createdAt) return false;
+
+    const date = prospect.createdAt.toDate
+      ? prospect.createdAt.toDate()
+      : new Date(prospect.createdAt);
+
+    return !isNaN(date.getTime()) &&
+      date.getMonth() === monthDate.getMonth() &&
+      date.getFullYear() === monthDate.getFullYear();
+  }).length;
+
+  const monthCustomers = allProspects.filter(prospect => {
+    if (!prospect.customerSince) return false;
+
+    const date = prospect.customerSince.toDate
+      ? prospect.customerSince.toDate()
+      : new Date(prospect.customerSince);
+
+    return prospect.status === "customer" &&
+      !isNaN(date.getTime()) &&
+      date.getMonth() === monthDate.getMonth() &&
+      date.getFullYear() === monthDate.getFullYear();
+  }).length;
+
+  monthlyPerformanceData.push({
+    month: monthDate.toLocaleDateString("fr-FR", {
+      month: "short",
+      year: "2-digit"
+    }),
+    prospects: monthProspects,
+    customers: monthCustomers
+  });
+}
+    // Affichage du graphique des performances mensuelles
+const monthlyPerformanceBars =
+  document.getElementById("monthlyPerformanceBars");
+
+monthlyPerformanceBars.textContent = "";
+
+monthlyPerformanceData.forEach(item => {
+  const row = document.createElement("div");
+  row.style.margin = "15px 0";
+  row.style.padding = "12px";
+  row.style.background = "#F4F7FA";
+  row.style.borderRadius = "8px";
+
+  const title = document.createElement("strong");
+  title.textContent = item.month;
+  row.appendChild(title);
+
+  const prospectsText = document.createElement("p");
+  prospectsText.textContent =
+    "Nouveaux prospects : " + item.prospects;
+  row.appendChild(prospectsText);
+
+  const customersText = document.createElement("p");
+  customersText.textContent =
+    "Nouveaux clients : " + item.customers;
+  row.appendChild(customersText);
+
+  monthlyPerformanceBars.appendChild(row);
+});
 // Alertes commerciales intelligentes — basées sur l'historique Firestore
 
 const smartAlertResults = await Promise.all(
