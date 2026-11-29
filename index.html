@@ -962,18 +962,33 @@ function updateGoalProgress() {
   // Analyse automatique des performances commerciales
   const goalPerformanceAlert =
     document.getElementById("goalPerformanceAlert");
+const today = new Date();
 
+const lastDayOfMonth = new Date(
+  today.getFullYear(),
+  today.getMonth() + 1,
+  0
+).getDate();
+
+const daysRemainingInMonth =
+  lastDayOfMonth - today.getDate();
   let goalMessages = [];
 
   if (prospectGoalProgress >= 100) {
     goalMessages.push("🎉 Objectif de nouveaux prospects atteint !");
-  } else if (prospectGoalProgress < 50) {
+  } else if (
+  prospectGoalProgress < 50 &&
+  daysRemainingInMonth <= 6
+) {
     goalMessages.push("⚠️ Progression des prospects inférieure à 50 %.");
   }
 
   if (customerGoalProgress >= 100) {
     goalMessages.push("🎉 Objectif de nouveaux clients atteint !");
-  } else if (customerGoalProgress < 50) {
+  } else if (
+  customerGoalProgress < 50 &&
+  daysRemainingInMonth <= 6
+) {
     goalMessages.push("⚠️ Progression des nouveaux clients inférieure à 50 %.");
   }
 
