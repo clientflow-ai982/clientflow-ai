@@ -173,6 +173,10 @@
   <h3>Nouveaux prospects ce mois-ci</h3>
   <p id="monthlyNewProspects">0</p>
 </div>
+    <div class="stat-card">
+  <h3>Nouveaux clients ce mois-ci</h3>
+  <p id="monthlyNewCustomers">0</p>
+</div>
 
   <div class="stat-card">
     <h3>Nouveaux</h3>
@@ -822,7 +826,22 @@ const monthlyProspectsCount = allProspects.filter(prospect => {
 
 document.getElementById("monthlyNewProspects").textContent =
   monthlyProspectsCount;
-    
+ const monthlyNewCustomersCount = allProspects.filter(prospect => {
+  if (prospect.status !== "customer" || !prospect.customerSince) {
+    return false;
+  }
+
+  const customerDate = prospect.customerSince.toDate
+    ? prospect.customerSince.toDate()
+    : new Date(prospect.customerSince);
+
+  return !isNaN(customerDate.getTime()) &&
+    customerDate.getMonth() === monthlyStatsDate.getMonth() &&
+    customerDate.getFullYear() === monthlyStatsDate.getFullYear();
+}).length;
+
+document.getElementById("monthlyNewCustomers").textContent =
+  monthlyNewCustomersCount;   
 // Alertes commerciales intelligentes — basées sur l'historique Firestore
 
 const smartAlertResults = await Promise.all(
@@ -1173,10 +1192,20 @@ statusSelect.value = prospect.status;
 
 statusSelect.onchange = async () => {
   try {
-    await updateDoc(
-      doc(db, "companies", companyId, "prospects", prospectDoc.id),
-      { status: statusSelect.value }
-    );
+   const newStatus = statusSelect.value;
+
+const prospectUpdate = {
+  status: newStatus
+};
+
+if (newStatus === "customer") {
+  prospectUpdate.customerSince = new Date();
+}
+
+await updateDoc(
+  doc(db, "companies", companyId, "prospects", prospectDoc.id),
+  prospectUpdate
+);
 
     await loadProspects();
 
