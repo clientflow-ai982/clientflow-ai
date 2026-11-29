@@ -193,6 +193,10 @@
   <h3>Taux de conversion</h3>
   <p id="conversionRate">0 %</p>
 </div>
+    <div class="stat-card">
+  <h3>Total des interactions</h3>
+  <p id="totalInteractions">0</p>
+</div>
   <div class="stat-card">
     <h3>Perdus</h3>
     <p id="lostProspects">0</p>
@@ -849,7 +853,8 @@ const smartAlertResults = await Promise.all(
     return {
   id: prospectDoc.id,
   prospect,
-  latestInteraction
+  latestInteraction,
+  interactionCount: interactions.length
 };
   })
 );
@@ -874,7 +879,14 @@ const interestedList = smartAlertResults.filter(item =>
     item.latestInteraction.nextAction.trim() === ""
   )
 );
+// Calcul du nombre total d'interactions
+const totalInteractions = smartAlertResults.reduce(
+  (total, item) => total + item.interactionCount,
+  0
+);
 
+document.getElementById("totalInteractions").textContent =
+  totalInteractions;
 function displaySmartAlerts(containerId, title, prospects, emptyMessage) {
   const container = document.getElementById(containerId);
   container.textContent = "";
