@@ -240,6 +240,26 @@
   <h3>Performance commerciale — 6 derniers mois</h3>
   <div id="monthlyPerformanceBars"></div>
 </div>
+  <div id="salesForecastSection" style="
+  background:white;
+  padding:20px;
+  margin:20px 0;
+  border-radius:12px;
+">
+  <h3>Prévisions commerciales</h3>
+
+  <p>Moyenne mensuelle de nouveaux prospects :</p>
+  <strong id="averageMonthlyProspects">0</strong>
+
+  <p>Moyenne mensuelle de nouveaux clients :</p>
+  <strong id="averageMonthlyCustomers">0</strong>
+
+  <p>Prévision de nouveaux prospects le mois prochain :</p>
+  <strong id="forecastProspects">0</strong>
+
+  <p>Prévision de nouveaux clients le mois prochain :</p>
+  <strong id="forecastCustomers">0</strong>
+</div>
   <section id="kanbanSection" style="margin:30px 0;">
   <h3>Tableau Kanban — Pipeline commercial</h3>
 
@@ -951,6 +971,28 @@ monthlyPerformanceData.forEach(item => {
 
   monthlyPerformanceBars.appendChild(row);
 });
+    // Calcul des prévisions commerciales
+const averageMonthlyProspects =
+  monthlyPerformanceData.reduce(
+    (total, item) => total + item.prospects, 0
+  ) / 6;
+
+const averageMonthlyCustomers =
+  monthlyPerformanceData.reduce(
+    (total, item) => total + item.customers, 0
+  ) / 6;
+
+document.getElementById("averageMonthlyProspects").textContent =
+  averageMonthlyProspects.toFixed(1);
+
+document.getElementById("averageMonthlyCustomers").textContent =
+  averageMonthlyCustomers.toFixed(1);
+
+document.getElementById("forecastProspects").textContent =
+  Math.round(averageMonthlyProspects);
+
+document.getElementById("forecastCustomers").textContent =
+  Math.round(averageMonthlyCustomers);
 // Alertes commerciales intelligentes — basées sur l'historique Firestore
 
 const smartAlertResults = await Promise.all(
