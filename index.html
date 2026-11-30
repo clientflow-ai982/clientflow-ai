@@ -1123,6 +1123,46 @@ monthlyPerformanceData.forEach(item => {
 
   monthlyPerformanceBars.appendChild(row);
 });
+  // Préparation de l'historique mensuel
+const monthlyHistoryList =
+  document.getElementById("monthlyHistoryList");
+
+monthlyHistoryList.textContent = "";
+
+monthlyPerformanceData.forEach(item => {
+  const historyCard = document.createElement("div");
+
+  historyCard.style.padding = "15px";
+  historyCard.style.margin = "12px 0";
+  historyCard.style.background = "#F4F7FA";
+  historyCard.style.borderRadius = "10px";
+
+  const monthTitle = document.createElement("h4");
+  monthTitle.textContent = item.month;
+
+  const prospectsText = document.createElement("p");
+  prospectsText.textContent =
+    "Nouveaux prospects : " + item.prospects;
+
+  const customersText = document.createElement("p");
+  customersText.textContent =
+    "Nouveaux clients : " + item.customers;
+
+  const conversion = item.prospects > 0
+    ? (item.customers / item.prospects) * 100
+    : 0;
+
+  const conversionText = document.createElement("p");
+  conversionText.textContent =
+    "Taux de conversion : " + conversion.toFixed(1) + " %";
+
+  historyCard.appendChild(monthTitle);
+  historyCard.appendChild(prospectsText);
+  historyCard.appendChild(customersText);
+  historyCard.appendChild(conversionText);
+
+  monthlyHistoryList.appendChild(historyCard);
+});
     // Calcul des prévisions commerciales
 const averageMonthlyProspects =
   monthlyPerformanceData.reduce(
