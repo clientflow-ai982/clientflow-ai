@@ -895,6 +895,37 @@ const monthlyArchivesRef = collection(
 const prospectsList = document.getElementById("prospectsList");
 const addProspectBtn = document.getElementById("addProspectBtn");
 
+  async function saveMonthlyArchive(month, year, prospectsCount, customersCount) {
+  try {
+    const archiveId =
+      year + "-" + String(month + 1).padStart(2, "0");
+
+    const archiveRef = doc(
+      monthlyArchivesRef,
+      archiveId
+    );
+
+    const existingArchive = await getDoc(archiveRef);
+
+    if (existingArchive.exists()) {
+      console.log("Archive mensuelle déjà existante :", archiveId);
+      return;
+    }
+
+    await setDoc(archiveRef, {
+      month: month + 1,
+      year: year,
+      prospects: prospectsCount,
+      customers: customersCount,
+      createdAt: new Date()
+    });
+
+    console.log("Archive mensuelle enregistrée :", archiveId);
+
+  } catch (error) {
+    console.error("Erreur lors de l'archivage mensuel :", error);
+  }
+}
 async function loadProspects() {
   prospectsList.textContent = "";
 
@@ -944,6 +975,50 @@ document.getElementById("monthlyNewProspects").textContent =
 
 document.getElementById("monthlyNewCustomers").textContent =
   monthlyNewCustomersCount;
+    // Préparation de l'archive du mois précédent
+const previousMonthDate = new Date(
+  monthlyStatsDate.getFullYear(),
+  monthlyStatsDate.getMonth() - 1,
+  1
+);
+
+const previousMonthProspectsCount = allProspects.filter(prospect => {
+  if (!prospect.createdAt) return false;
+
+  const date = prospect.createdAt.toDate
+    ? prospect.createdAt.toDate()
+    : new Date(prospect.createdAt);
+
+  return !isNaN(date.getTime()) &&
+    date.getMonth() === previousMonthDate.getMonth() &&
+    date.getFullYear() === previousMonthDate.getFullYear();
+}).length;
+
+const previousMonthCustomersCount = allProspects.filter(prospect => {
+  if (prospect.status !== "customer" || !prospect.customerSince) {
+    return false;
+  }
+
+  const date = prospect.customerSince.toDate
+    ? prospect.customerSince.toDate()
+    : new Date(prospect.customerSince);
+
+  return !isNaN(date.getTime()) &&
+    date.getMonth() === previousMonthDate.getMonth() &&
+    date.getFullYear() === previousMonthDate.getFullYear();
+}).length;
+
+if (
+  previousMonthProspectsCount > 0 ||
+  previousMonthCustomersCount > 0
+) {
+  await saveMonthlyArchive(
+    previousMonthDate.getMonth(),
+    previousMonthDate.getFullYear(),
+    previousMonthProspectsCount,
+    previousMonthCustomersCount
+  );
+}
     // Calcul de progression des objectifs mensuels
 function updateGoalProgress() {
   const prospectGoal = Math.max(
