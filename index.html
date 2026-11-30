@@ -2412,6 +2412,91 @@ await loadProspects();
         button.disabled = false;
       }
     });
+    
+// Génération du rapport commercial PDF
+document
+  .getElementById("generateCommercialReport")
+  .addEventListener("click", () => {
+
+    const reportWindow = window.open("", "_blank");
+
+    if (!reportWindow) {
+      alert("Autorise les fenêtres pop-up pour générer le rapport.");
+      return;
+    }
+
+    const getValue = (id) =>
+      document.getElementById(id)?.textContent || "0";
+
+    const reportDate = new Date().toLocaleDateString("fr-FR");
+
+    const reportHTML = `
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head>
+        <meta charset="UTF-8">
+        <title>Rapport commercial ClientFlow AI</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            padding: 35px;
+            color: #1F2937;
+          }
+          h1 { color: #2563EB; }
+          h2 { margin-top: 30px; }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+          }
+          th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+          }
+          th { background: #EFF6FF; }
+          .footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 12px;
+          }
+          @media print {
+            button { display: none; }
+          }
+        </style>
+      </head>
+      <body>
+        <h1>ClientFlow AI</h1>
+        <h2>Rapport commercial</h2>
+        <p>Date du rapport : ${reportDate}</p>
+
+        <table>
+          <tr><th>Indicateur</th><th>Résultat</th></tr>
+          <tr><td>Total prospects</td><td>${getValue("totalProspects")}</td></tr>
+          <tr><td>Nouveaux prospects ce mois</td><td>${getValue("monthlyNewProspects")}</td></tr>
+          <tr><td>Nouveaux clients ce mois</td><td>${getValue("monthlyNewCustomers")}</td></tr>
+          <tr><td>Prospects nouveaux</td><td>${getValue("newProspects")}</td></tr>
+          <tr><td>Prospects contactés</td><td>${getValue("contactedProspects")}</td></tr>
+          <tr><td>Prospects intéressés</td><td>${getValue("interestedProspects")}</td></tr>
+          <tr><td>Total clients</td><td>${getValue("customerProspects")}</td></tr>
+          <tr><td>Prospects perdus</td><td>${getValue("lostProspects")}</td></tr>
+          <tr><td>Taux de conversion</td><td>${getValue("conversionRate")}</td></tr>
+          <tr><td>Total interactions</td><td>${getValue("totalInteractions")}</td></tr>
+        </table>
+
+        <p class="footer">
+          Rapport généré automatiquement par ClientFlow AI.
+        </p>
+
+        <button onclick="window.print()">Enregistrer en PDF</button>
+      </body>
+      </html>
+    `;
+
+    reportWindow.document.write(reportHTML);
+    reportWindow.document.close();
+  });
+
   </script>
 </body>
 </html>
