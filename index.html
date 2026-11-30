@@ -886,7 +886,12 @@ const prospectsRef = collection(
   companyId,
   "prospects"
 );
-
+const monthlyArchivesRef = collection(
+  db,
+  "companies",
+  companyId,
+  "monthlyArchives"
+);
 const prospectsList = document.getElementById("prospectsList");
 const addProspectBtn = document.getElementById("addProspectBtn");
 
