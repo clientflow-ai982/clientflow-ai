@@ -2593,12 +2593,39 @@ document
   .addEventListener("click", async () => {
 
     try {
-      const exportProspectsRef = collection(
+      const currentUser = auth.currentUser;
+
+if (!currentUser) {
+  alert("Veuillez vous connecter avant l'exportation.");
+  return;
+}
+
+const exportUserRef = doc(
+  db,
+  "users",
+  currentUser.uid
+);
+
+const exportUserSnap = await getDoc(exportUserRef);
+
+if (
+  !exportUserSnap.exists() ||
+  !exportUserSnap.data().companyId
+) {
+  alert("Impossible de retrouver votre entreprise.");
+  return;
+}
+
+const exportCompanyId = exportUserSnap.data().companyId;
+
+const exportProspectsRef = collection(
   db,
   "companies",
-  companyId,
+  exportCompanyId,
   "prospects"
 );
+
+const snapshot = await getDocs(exportProspectsRef);
 
 const snapshot = await getDocs(exportProspectsRef);
 
