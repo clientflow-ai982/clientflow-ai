@@ -2625,11 +2625,10 @@ const exportProspectsRef = collection(
   "prospects"
 );
 
-const snapshot = await getDocs(exportProspectsRef);
+const exportSnapshot = await getDocs(exportProspectsRef);
 
-const snapshot = await getDocs(exportProspectsRef);
 
-      if (snapshot.empty) {
+      if (exportSnapshot.empty) {
         alert("Aucun prospect à exporter.");
         return;
       }
@@ -2645,7 +2644,7 @@ const snapshot = await getDocs(exportProspectsRef);
         "Notes"
       ];
 
-      const rows = snapshot.docs.map(prospectDoc => {
+      const rows = exportSnapshot.docs.map(prospectDoc => {
         const prospect = prospectDoc.data();
 
         return [
