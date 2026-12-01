@@ -226,6 +226,18 @@
   ">
     📄 Générer mon rapport commercial PDF
   </button>
+    <button id="exportProspectsCSV" style="
+  background: #059669;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-left: 10px;
+">
+  📊 Exporter les prospects en Excel
+</button>
 </div>
   <div id="overdueAlertCard" style="
   background:#FEE2E2;
@@ -2574,6 +2586,79 @@ Rapport généré automatiquement par ClientFlow AI.
 
     reportWindow.document.write(reportHTML);
     reportWindow.document.close();
+  });
+    // Exportation des prospects en CSV
+document
+  .getElementById("exportProspectsCSV")
+  .addEventListener("click", async () => {
+
+    try {
+      const snapshot = await getDocs(prospectsRef);
+
+      if (snapshot.empty) {
+        alert("Aucun prospect à exporter.");
+        return;
+      }
+
+      const headers = [
+        "Entreprise",
+        "Contact",
+        "Téléphone",
+        "Email",
+        "Wilaya",
+        "Statut",
+        "Date de relance",
+        "Notes"
+      ];
+
+      const rows = snapshot.docs.map(prospectDoc => {
+        const prospect = prospectDoc.data();
+
+        return [
+          prospect.company || "",
+          prospect.contact || "",
+          prospect.phone || "",
+          prospect.email || "",
+          prospect.wilaya || "",
+          prospect.status || "",
+          prospect.followUp || "",
+          prospect.notes || ""
+        ];
+      });
+
+      const escapeCSV = value =>
+        '"' + String(value).replace(/"/g, '""') + '"';
+
+      const csvContent = [
+        headers,
+        ...rows
+      ]
+        .map(row => row.map(escapeCSV).join(";"))
+        .join("\r\n");
+
+      const blob = new Blob(
+        ["\uFEFF" + csvContent],
+        { type: "text/csv;charset=utf-8;" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "ClientFlow_AI_Prospects.csv";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(url);
+
+      alert("Exportation terminée avec succès !");
+
+    } catch (error) {
+      console.error("Erreur export CSV :", error);
+      alert("Erreur lors de l'exportation des prospects.");
+    }
   });
 
   </script>
