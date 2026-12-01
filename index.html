@@ -2430,68 +2430,147 @@ document
 
     const reportDate = new Date().toLocaleDateString("fr-FR");
 
-    const reportHTML = `
-      <!DOCTYPE html>
-      <html lang="fr">
-      <head>
-        <meta charset="UTF-8">
-        <title>Rapport commercial ClientFlow AI</title>
-        <style>
-          body {
-            font-family: Arial, sans-serif;
-            padding: 35px;
-            color: #1F2937;
-          }
-          h1 { color: #2563EB; }
-          h2 { margin-top: 30px; }
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-          }
-          th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-          }
-          th { background: #EFF6FF; }
-          .footer {
-            margin-top: 40px;
-            color: #666;
-            font-size: 12px;
-          }
-          @media print {
-            button { display: none; }
-          }
-        </style>
-      </head>
-      <body>
-        <h1>ClientFlow AI</h1>
-        <h2>Rapport commercial</h2>
-        <p>Date du rapport : ${reportDate}</p>
+    
+const prospectGoal =
+  document.getElementById("prospectMonthlyGoal")?.value || "10";
 
-        <table>
-          <tr><th>Indicateur</th><th>Résultat</th></tr>
-          <tr><td>Total prospects</td><td>${getValue("totalProspects")}</td></tr>
-          <tr><td>Nouveaux prospects ce mois</td><td>${getValue("monthlyNewProspects")}</td></tr>
-          <tr><td>Nouveaux clients ce mois</td><td>${getValue("monthlyNewCustomers")}</td></tr>
-          <tr><td>Prospects nouveaux</td><td>${getValue("newProspects")}</td></tr>
-          <tr><td>Prospects contactés</td><td>${getValue("contactedProspects")}</td></tr>
-          <tr><td>Prospects intéressés</td><td>${getValue("interestedProspects")}</td></tr>
-          <tr><td>Total clients</td><td>${getValue("customerProspects")}</td></tr>
-          <tr><td>Prospects perdus</td><td>${getValue("lostProspects")}</td></tr>
-          <tr><td>Taux de conversion</td><td>${getValue("conversionRate")}</td></tr>
-          <tr><td>Total interactions</td><td>${getValue("totalInteractions")}</td></tr>
-        </table>
+const customerGoal =
+  document.getElementById("customerMonthlyGoal")?.value || "3";
 
-        <p class="footer">
-          Rapport généré automatiquement par ClientFlow AI.
-        </p>
+const prospectProgress =
+  getValue("prospectGoalProgressText");
 
-        <button onclick="window.print()">Enregistrer en PDF</button>
-      </body>
-      </html>
-    `;
+const customerProgress =
+  getValue("customerGoalProgressText");
+
+const performanceChart =
+  document.getElementById("monthlyPerformanceBars")?.innerHTML ||
+  "<p>Graphique non disponible.</p>";
+
+const monthlyHistory =
+  document.getElementById("monthlyHistoryList")?.innerHTML ||
+  "<p>Historique non disponible.</p>";
+
+const reportHTML = `
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Rapport commercial ClientFlow AI</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 35px;
+    color: #1F2937;
+  }
+
+  h1 { color: #2563EB; }
+
+  h2 {
+    margin-top: 30px;
+    color: #1E40AF;
+    border-bottom: 2px solid #DBEAFE;
+    padding-bottom: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+  }
+
+  th { background: #EFF6FF; }
+
+  .goal-card {
+    background: #EFF6FF;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+  }
+
+  .chart-section {
+    margin-top: 20px;
+    padding: 15px;
+    background: #F8FAFC;
+    border-radius: 10px;
+  }
+
+  .footer {
+    margin-top: 40px;
+    color: #666;
+    font-size: 12px;
+  }
+
+  @media print {
+    button { display: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>ClientFlow AI</h1>
+<h2>Rapport commercial</h2>
+
+<p>Date du rapport : ${reportDate}</p>
+
+<h2>1. Statistiques commerciales</h2>
+
+<table>
+<tr><th>Indicateur</th><th>Résultat</th></tr>
+<tr><td>Total prospects</td><td>${getValue("totalProspects")}</td></tr>
+<tr><td>Nouveaux prospects ce mois</td><td>${getValue("monthlyNewProspects")}</td></tr>
+<tr><td>Nouveaux clients ce mois</td><td>${getValue("monthlyNewCustomers")}</td></tr>
+<tr><td>Prospects nouveaux</td><td>${getValue("newProspects")}</td></tr>
+<tr><td>Prospects contactés</td><td>${getValue("contactedProspects")}</td></tr>
+<tr><td>Prospects intéressés</td><td>${getValue("interestedProspects")}</td></tr>
+<tr><td>Total clients</td><td>${getValue("customerProspects")}</td></tr>
+<tr><td>Prospects perdus</td><td>${getValue("lostProspects")}</td></tr>
+<tr><td>Taux de conversion</td><td>${getValue("conversionRate")}</td></tr>
+<tr><td>Total interactions</td><td>${getValue("totalInteractions")}</td></tr>
+</table>
+
+<h2>2. Objectifs commerciaux mensuels</h2>
+
+<div class="goal-card">
+<strong>Objectif de nouveaux prospects :</strong> ${prospectGoal}
+<p>Progression : ${prospectProgress}</p>
+</div>
+
+<div class="goal-card">
+<strong>Objectif de nouveaux clients :</strong> ${customerGoal}
+<p>Progression : ${customerProgress}</p>
+</div>
+
+<h2>3. Graphique des performances mensuelles</h2>
+
+<div class="chart-section">
+${performanceChart}
+</div>
+
+<h2>4. Historique mensuel</h2>
+
+<div>
+${monthlyHistory}
+</div>
+
+<p class="footer">
+Rapport généré automatiquement par ClientFlow AI.
+</p>
+
+<button onclick="window.print()">Enregistrer en PDF</button>
+
+</body>
+</html>
+`;
+
 
     reportWindow.document.write(reportHTML);
     reportWindow.document.close();
