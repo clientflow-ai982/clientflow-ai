@@ -2593,7 +2593,14 @@ document
   .addEventListener("click", async () => {
 
     try {
-      const snapshot = await getDocs(prospectsRef);
+      const exportProspectsRef = collection(
+  db,
+  "companies",
+  companyId,
+  "prospects"
+);
+
+const snapshot = await getDocs(exportProspectsRef);
 
       if (snapshot.empty) {
         alert("Aucun prospect à exporter.");
